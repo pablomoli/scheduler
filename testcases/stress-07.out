@@ -1,0 +1,41 @@
+  6 processes
+Using preemptive Shortest Job First
+Time   0 : P1 arrived
+Time   0 : P1 selected (burst   8)
+Time   2 : P2 arrived
+Time   2 : P2 selected (burst   3)
+Time   4 : P3 arrived
+Time   5 : P2 finished
+Time   5 : P3 selected (burst   1)
+Time   6 : P3 finished
+Time   6 : P4 arrived
+Time   6 : P4 selected (burst   2)
+Time   8 : P4 finished
+Time   8 : P5 arrived
+Time   8 : P5 selected (burst   1)
+Time   9 : P5 finished
+Time   9 : P1 selected (burst   6)
+Time  10 : P6 arrived
+Time  10 : P6 selected (burst   4)
+Time  14 : P6 finished
+Time  14 : P1 selected (burst   5)
+Time  19 : P1 finished
+Time  19 : Idle
+Time  20 : Idle
+Time  21 : Idle
+Time  22 : Idle
+Time  23 : Idle
+Time  24 : Idle
+Time  25 : Idle
+Time  26 : Idle
+Time  27 : Idle
+Time  28 : Idle
+Time  29 : Idle
+Finished at time  30
+
+P1 wait  11 turnaround  19 response   0
+P2 wait   0 turnaround   3 response   0
+P3 wait   1 turnaround   2 response   1
+P4 wait   0 turnaround   2 response   0
+P5 wait   0 turnaround   1 response   0
+P6 wait   0 turnaround   4 response   0

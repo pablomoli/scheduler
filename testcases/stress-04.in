@@ -1,0 +1,7 @@
+processcount 3
+runfor 15
+use sjf
+process name P1 arrival 0 burst 6
+process name P2 arrival 3 burst 2
+process name P3 arrival 5 burst 1
+end

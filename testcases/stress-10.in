@@ -1,0 +1,9 @@
+processcount 4
+runfor 20
+use rr
+quantum 2
+process name P1 arrival 0 burst 4
+process name P2 arrival 0 burst 3
+process name P3 arrival 2 burst 2
+process name P4 arrival 4 burst 3
+end

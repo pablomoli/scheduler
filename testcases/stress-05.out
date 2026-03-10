@@ -1,0 +1,22 @@
+  3 processes
+Using Round-Robin
+Quantum   3
+
+Time   0 : P1 arrived
+Time   0 : P2 arrived
+Time   0 : P3 arrived
+Time   0 : P1 selected (burst   6)
+Time   3 : P2 selected (burst   3)
+Time   6 : P2 finished
+Time   6 : P3 selected (burst   3)
+Time   9 : P3 finished
+Time   9 : P1 selected (burst   3)
+Time  12 : P1 finished
+Time  12 : Idle
+Time  13 : Idle
+Time  14 : Idle
+Finished at time  15
+
+P1 wait   6 turnaround  12 response   0
+P2 wait   3 turnaround   6 response   3
+P3 wait   6 turnaround   9 response   6

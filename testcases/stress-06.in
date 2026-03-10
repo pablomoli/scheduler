@@ -1,0 +1,5 @@
+processcount 1
+runfor 20
+use fcfs
+process name P1 arrival 0 burst 3
+end

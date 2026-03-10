@@ -1,0 +1,16 @@
+  4 processes
+Using First-Come First-Served
+Time   0 : P1 arrived
+Time   0 : P1 selected (burst   5)
+Time   1 : P2 arrived
+Time   2 : P3 arrived
+Time   3 : P4 arrived
+Time   5 : P1 finished
+Time   5 : P2 selected (burst   5)
+Time  10 : P2 finished
+Finished at time  10
+
+P1 wait   0 turnaround   5 response   0
+P2 wait   4 turnaround   9 response   4
+P3 did not finish
+P4 did not finish

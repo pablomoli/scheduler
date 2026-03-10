@@ -1,0 +1,9 @@
+processcount 5
+runfor 25
+use fcfs
+process name P1 arrival 0 burst 3
+process name P2 arrival 0 burst 5
+process name P3 arrival 0 burst 2
+process name P4 arrival 0 burst 4
+process name P5 arrival 0 burst 1
+end
