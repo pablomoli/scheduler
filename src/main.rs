@@ -1,3 +1,156 @@
+use std::env;
+use std::fs;
+use std::path::Path;
+
+#[derive(Debug, Clone)]
+struct Process {
+    name: String,
+    arrival: u32,
+    burst: u32,
+    remaining: u32,
+    start_time: Option<u32>,
+    finish_time: Option<u32>,
+    input_order: usize,
+}
+
+#[derive(Debug)]
+enum Algorithm {
+    Fcfs,
+    Sjf,
+    Rr,
+}
+
+#[derive(Debug)]
+struct SimConfig {
+    process_count: u32,
+    run_for: u32,
+    algorithm: Algorithm,
+    quantum: Option<u32>,
+    processes: Vec<Process>,
+}
+
+fn parse_input(input: &str) -> SimConfig {
+    let mut process_count: Option<u32> = None;
+    let mut run_for: Option<u32> = None;
+    let mut algorithm: Option<Algorithm> = None;
+    let mut quantum: Option<u32> = None;
+    let mut processes: Vec<Process> = Vec::new();
+
+    for line in input.lines() {
+        let line = line.split('#').next().unwrap().trim();
+        if line.is_empty() {
+            continue;
+        }
+
+        let tokens: Vec<&str> = line.split_whitespace().collect();
+        if tokens.is_empty() {
+            continue;
+        }
+
+        match tokens[0] {
+            "processcount" => {
+                process_count = Some(tokens[1].parse().expect("Invalid processcount"));
+            }
+            "runfor" => {
+                run_for = Some(tokens[1].parse().expect("Invalid runfor"));
+            }
+            "use" => {
+                algorithm = Some(match tokens[1] {
+                    "fcfs" => Algorithm::Fcfs,
+                    "sjf" => Algorithm::Sjf,
+                    "rr" => Algorithm::Rr,
+                    other => panic!("Unknown algorithm: {}", other),
+                });
+            }
+            "quantum" => {
+                quantum = Some(tokens[1].parse().expect("Invalid quantum"));
+            }
+            "process" => {
+                let mut name = None;
+                let mut arrival = None;
+                let mut burst = None;
+
+                let mut i = 1;
+                while i < tokens.len() {
+                    match tokens[i] {
+                        "name" => { name = Some(tokens[i + 1].to_string()); i += 2; }
+                        "arrival" => { arrival = Some(tokens[i + 1].parse().expect("Invalid arrival")); i += 2; }
+                        "burst" => { burst = Some(tokens[i + 1].parse().expect("Invalid burst")); i += 2; }
+                        _ => { i += 1; }
+                    }
+                }
+
+                let burst_val = burst.expect("Missing burst for process");
+                processes.push(Process {
+                    name: name.expect("Missing name for process"),
+                    arrival: arrival.expect("Missing arrival for process"),
+                    burst: burst_val,
+                    remaining: burst_val,
+                    start_time: None,
+                    finish_time: None,
+                    input_order: processes.len(),
+                });
+            }
+            "end" => break,
+            _ => {}
+        }
+    }
+
+    if process_count.is_none() {
+        println!("Error: Missing parameter processcount.");
+        std::process::exit(1);
+    }
+    if run_for.is_none() {
+        println!("Error: Missing parameter runfor.");
+        std::process::exit(1);
+    }
+    if algorithm.is_none() {
+        println!("Error: Missing parameter use.");
+        std::process::exit(1);
+    }
+
+    let algo = algorithm.unwrap();
+    if matches!(algo, Algorithm::Rr) && quantum.is_none() {
+        println!("Error: Missing quantum parameter when use is 'rr'");
+        std::process::exit(1);
+    }
+
+    SimConfig {
+        process_count: process_count.unwrap(),
+        run_for: run_for.unwrap(),
+        algorithm: algo,
+        quantum,
+        processes,
+    }
+}
+
 fn main() {
-    println!("Hello, world!");
+    let args: Vec<String> = env::args().collect();
+
+    if args.len() < 2 {
+        println!("Usage: scheduler-gpt <input file>");
+        return;
+    }
+
+    let input_path = Path::new(&args[1]);
+    let _input_contents = fs::read_to_string(input_path)
+        .unwrap_or_else(|e| {
+            eprintln!("Error reading file '{}': {}", input_path.display(), e);
+            std::process::exit(1);
+        });
+
+    let output_path = input_path.with_extension("out");
+
+    let _config = parse_input(&_input_contents);
+
+    // TODO: run simulation
+    // TODO: format output
+
+    let output = String::new();
+
+    fs::write(&output_path, output)
+        .unwrap_or_else(|e| {
+            eprintln!("Error writing file '{}': {}", output_path.display(), e);
+            std::process::exit(1);
+        });
 }
