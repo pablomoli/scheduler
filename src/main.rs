@@ -128,6 +128,56 @@ fn parse_input(input: &str) -> SimConfig {
     }
 }
 
+fn format_output(config: &SimConfig, events: &[String]) -> String {
+    let mut lines: Vec<String> = Vec::new();
+
+    // Header: process count + algorithm name
+    lines.push(format!("{:>3} processes", config.process_count));
+    lines.push(match config.algorithm {
+        Algorithm::Fcfs => "Using First-Come First-Served".to_string(),
+        Algorithm::Sjf => "Using preemptive Shortest Job First".to_string(),
+        Algorithm::Rr => "Using Round-Robin".to_string(),
+    });
+
+    // Quantum line (RR only), followed by a blank line
+    if let Some(q) = config.quantum {
+        lines.push(format!("Quantum {:>3}", q));
+        lines.push(String::new());
+    }
+
+    // Event log from the simulation
+    for event in events {
+        lines.push(event.clone());
+    }
+
+    // Finished line
+    lines.push(format!("Finished at time {:>3}", config.run_for));
+
+    // Blank line before per-process metrics
+    lines.push(String::new());
+
+    // Per-process summary sorted alphabetically by name
+    let mut sorted: Vec<&Process> = config.processes.iter().collect();
+    sorted.sort_by(|a, b| a.name.cmp(&b.name));
+
+    for p in &sorted {
+        if let Some(finish) = p.finish_time {
+            let turnaround = finish - p.arrival;
+            let wait = turnaround - p.burst;
+            let response = p.start_time.unwrap() - p.arrival;
+            lines.push(format!(
+                "{} wait {:>3} turnaround {:>3} response {:>3}",
+                p.name, wait, turnaround, response
+            ));
+        } else {
+            lines.push(format!("{} did not finish", p.name));
+        }
+    }
+
+    // Join with newlines and add trailing newline
+    lines.join("\n") + "\n"
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
 
@@ -147,14 +197,13 @@ fn main() {
 
     let mut config = parse_input(&input_contents);
 
-    let _events = match config.algorithm {
+    let events = match config.algorithm {
         Algorithm::Fcfs => fcfs::simulate(&mut config.processes, config.run_for),
         Algorithm::Sjf => sjf::simulate(&mut config.processes, config.run_for),
         Algorithm::Rr => rr::simulate(&mut config.processes, config.run_for, config.quantum.unwrap()),
     };
 
-    // TODO: format output
-    let output = String::new();
+    let output = format_output(&config, &events);
 
     fs::write(&output_path, output)
         .unwrap_or_else(|e| {
