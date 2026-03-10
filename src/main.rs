@@ -2,6 +2,10 @@ use std::env;
 use std::fs;
 use std::path::Path;
 
+mod fcfs;
+mod sjf;
+mod rr;
+
 #[derive(Debug, Clone)]
 struct Process {
     name: String,
@@ -133,7 +137,7 @@ fn main() {
     }
 
     let input_path = Path::new(&args[1]);
-    let _input_contents = fs::read_to_string(input_path)
+    let input_contents = fs::read_to_string(input_path)
         .unwrap_or_else(|e| {
             eprintln!("Error reading file '{}': {}", input_path.display(), e);
             std::process::exit(1);
@@ -141,11 +145,15 @@ fn main() {
 
     let output_path = input_path.with_extension("out");
 
-    let _config = parse_input(&_input_contents);
+    let mut config = parse_input(&input_contents);
 
-    // TODO: run simulation
+    let _events = match config.algorithm {
+        Algorithm::Fcfs => fcfs::simulate(&mut config.processes, config.run_for),
+        Algorithm::Sjf => sjf::simulate(&mut config.processes, config.run_for),
+        Algorithm::Rr => rr::simulate(&mut config.processes, config.run_for, config.quantum.unwrap()),
+    };
+
     // TODO: format output
-
     let output = String::new();
 
     fs::write(&output_path, output)
