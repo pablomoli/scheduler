@@ -1,73 +1,54 @@
-# Process Scheduler — Rust Implementation
+# scheduler-gpt
 
-## Project Overview
+A CPU process scheduler simulator in Rust supporting three algorithms:
+- **FCFS** -- First Come, First Served (non-preemptive)
+- **SJF** -- Preemptive Shortest Job First
+- **RR** -- Round Robin (with configurable quantum)
 
-Implement a process scheduling simulator in Rust that supports three algorithms:
-- **FCFS** — First Come, First Served (also called FIFO)
-- **SJF** — Preemptive Shortest Job First
-- **RR** — Round Robin (with configurable quantum)
+Reads a `.in` input file, simulates CPU scheduling tick-by-tick, and writes a `.out` output file. Optionally launches an animated terminal UI for visualization.
 
-The program reads a `.in` input file, simulates CPU scheduling tick-by-tick, and writes a `.out` output file.
+## Build
 
----
-
-## Project Structure
-
-```
-.
-├── README.md          ← This file (setup & overview)
-├── SPEC.md            ← Input/output format specification
-├── RUBRIC.md          ← Grading rubric
-├── testcases/         ← All provided test input/output files
-│   ├── *.in
-│   └── *.out
-└── src/
-    └── main.rs        ← Your Rust implementation
-```
-
----
-
-## Setup & Build
-
-### Prerequisites
-- Rust toolchain installed (`rustup`, `cargo`)
-- If not installed: https://rustup.rs
-
-### Initialize the project
-```bash
-cargo new scheduler-gpt
-cd scheduler-gpt
-```
-
-### Build
 ```bash
 cargo build --release
 ```
 
-### Run
+## Usage
+
 ```bash
-cargo run -- testcases/some_test.in
-# or after building:
-./target/release/scheduler-gpt testcases/some_test.in
+# Standard mode: writes output to <input>.out
+scheduler-gpt testcases/c5-rr.in
+
+# TUI mode: writes output then launches animated visualization
+scheduler-gpt testcases/c5-rr.in --tui
 ```
 
-The program reads `<input>.in` and writes `<input>.out` in the same directory as the input file.
+## TUI Controls
 
----
+| Key | Action |
+|---|---|
+| Space | Pause / resume |
+| Up / Down | Speed up / slow down |
+| Right / Left | Step forward / back (when paused) |
+| Q | Quit |
 
-## Implementation Requirements
+The TUI displays a Gantt chart, process table with live metrics, ready queue visualization, and a scrolling event log.
 
-### Binary name
-The compiled binary should be named `scheduler-gpt`.
+## Project Structure
 
-### Command-line usage
 ```
-scheduler-gpt <input_file>
+src/
+  main.rs    -- CLI, parser, output formatting
+  fcfs.rs    -- First Come First Served scheduler
+  sjf.rs     -- Preemptive Shortest Job First scheduler
+  rr.rs      -- Round Robin scheduler
+  tui.rs     -- Animated terminal UI (ratatui)
+testcases/   -- .in files and expected .out files
+docs/plans/  -- Design documents
 ```
-- The input filename must have the `.in` extension.
-- Output is written to the same base name with `.out`.
 
-### Error handling (must exit with a message)
+## Error Handling
+
 | Condition | Message |
 |---|---|
 | No input file provided | `Usage: scheduler-gpt <input file>` |
@@ -76,30 +57,21 @@ scheduler-gpt <input_file>
 | Missing `use` | `Error: Missing parameter use.` |
 | `use rr` but no `quantum` | `Error: Missing quantum parameter when use is 'rr'` |
 
----
-
-## Metrics to Compute (per process)
+## Metrics (per process)
 
 | Metric | Definition |
 |---|---|
-| **Turnaround time** | Finish time − Arrival time |
-| **Wait time** | Turnaround time − Burst time |
-| **Response time** | First time selected − Arrival time |
-
----
+| Turnaround | Finish time - Arrival time |
+| Wait | Turnaround - Burst time |
+| Response | First time selected - Arrival time |
 
 ## Testing
 
-Compare your `.out` files against the expected outputs in `testcases/`:
-
-```bash
-diff testcases/expected.out testcases/expected_your.out
-```
-
-A helper script approach:
 ```bash
 for f in testcases/*.in; do
-    cargo run -- "$f"
-    diff "${f%.in}.out" "expected/${f##*/%.in}.out"
+    cargo run --quiet -- "$f"
+    diff "${f%.in}.out" "expected_output/${f##*/}"
 done
 ```
+
+See `SPEC.md` for the full input/output format and `RUBRIC.md` for grading criteria.
