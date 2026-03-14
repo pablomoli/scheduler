@@ -5,6 +5,32 @@ use std::path::Path;
 mod fcfs;
 mod sjf;
 mod rr;
+mod tui;
+
+#[derive(Debug, Clone)]
+pub struct TickSnapshot {
+    pub running: Option<String>,
+    pub ready_queue: Vec<String>,
+    pub process_states: Vec<ProcessSnapshot>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ProcessSnapshot {
+    pub name: String,
+    pub state: ProcStatus,
+    pub remaining: u32,
+    pub burst: u32,
+    pub arrival: u32,
+    pub wait: u32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ProcStatus {
+    Waiting,
+    Ready,
+    Running,
+    Finished,
+}
 
 #[derive(Debug, Clone)]
 struct Process {
@@ -178,6 +204,14 @@ fn format_output(config: &SimConfig, events: &[String]) -> String {
     lines.join("\n") + "\n"
 }
 
+fn algorithm_display_name(algo: &Algorithm) -> &'static str {
+    match algo {
+        Algorithm::Fcfs => "First-Come First-Served",
+        Algorithm::Sjf => "preemptive Shortest Job First",
+        Algorithm::Rr => "Round-Robin",
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
 
@@ -185,6 +219,8 @@ fn main() {
         println!("Usage: scheduler-gpt <input file>");
         return;
     }
+
+    let tui_mode = args.iter().any(|a| a == "--tui");
 
     let input_path = Path::new(&args[1]);
     let input_contents = fs::read_to_string(input_path)
@@ -197,7 +233,7 @@ fn main() {
 
     let mut config = parse_input(&input_contents);
 
-    let events = match config.algorithm {
+    let (events, snapshots) = match config.algorithm {
         Algorithm::Fcfs => fcfs::simulate(&mut config.processes, config.run_for),
         Algorithm::Sjf => sjf::simulate(&mut config.processes, config.run_for),
         Algorithm::Rr => rr::simulate(&mut config.processes, config.run_for, config.quantum.unwrap()),
@@ -205,9 +241,18 @@ fn main() {
 
     let output = format_output(&config, &events);
 
-    fs::write(&output_path, output)
+    fs::write(&output_path, &output)
         .unwrap_or_else(|e| {
             eprintln!("Error writing file '{}': {}", output_path.display(), e);
             std::process::exit(1);
         });
+
+    if tui_mode {
+        let algo_name = algorithm_display_name(&config.algorithm);
+        tui::run(algo_name, config.run_for, config.quantum, &events, &snapshots)
+            .unwrap_or_else(|e| {
+                eprintln!("TUI error: {}", e);
+                std::process::exit(1);
+            });
+    }
 }
